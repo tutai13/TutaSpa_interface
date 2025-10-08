@@ -1,9 +1,10 @@
 <script setup>
 import * as XLSX from "xlsx";
 import { ref } from "vue";
+import dayjs from "dayjs";
 
 const selectedSheet = ref("T10");
-const selectedDate = ref("2025-10-01");
+const selectedDate = ref(dayjs().format("YYYY-MM-DD"));
 const reportText = ref("");
 const deXuat = ref("");
 
@@ -20,7 +21,8 @@ const phoiDauDuoi = ref(0);
 const phoiThieuNhiet = ref(0);
 const phoiSuCoDuc = ref(0);
 const phoiSuCoCan = ref(0);
-
+const nhanLucNauLuyen = ref(10);
+const nhanLucDucDong = ref(8);
 // ===== Helpers =====
 const copied = ref(false);
 
@@ -254,7 +256,7 @@ const generateReport = () => {
 
   reportText.value = `Phân Xưởng Luyện - Đúc báo cáo BGĐ kết quả SX đêm ${dateText}:
 1. PHÂN XƯỞNG NẤU LUYỆN:
-- Nhân lực đi làm: 10/10
+- Nhân lực đi làm: ${nhanLucNauLuyen.value}/10
 - Tổng số mẻ: ${tongMe}.
 - Chất lượng nước thép: Ổn định.
 - Trong ca máy phân tích hoạt động không ổn định khi phân tích những thành phần như (C;Mn;Si).
@@ -273,7 +275,7 @@ const generateReport = () => {
   ).toFixed(2)} kg/1 tấn.
 - Kết thúc nấu: ${timenauend}.
 2. ĐÚC DÒNG:
-- Nhân lực đi làm: 8/8.
+- Nhân lực đi làm: ${nhanLucDucDong.value}/8.
 - ${timerotstart} bắt đầu rót
 - Chất lượng phôi thép ổn định.
 - Dòng chạy cốc ${dongChayCoc.value}.
@@ -339,104 +341,123 @@ ${deXuat.value}`;
             </div>
 
             <!-- Nhập thủ công -->
-            <div class="card mb-3 border-0 bg-light">
-              <div class="card-header bg-secondary text-white">
-                <h6 class="mb-0">
-                  <i class="bi bi-pencil-square"></i> Thông tin Đúc (nhập tay)
-                </h6>
-              </div>
-              <div class="card-body">
-                <div class="row g-3">
-                  <div class="col-md-6">
-                    <label class="form-label">Dòng chạy cốc:</label>
+            <div class="card-body">
+              <div class="row g-3">
+                <!-- Hàng 1 -->
+                <div class="col-md-4">
+                  <label class="form-label">Dòng chạy cốc:</label>
+                  <input
+                    type="number"
+                    v-model="dongChayCoc"
+                    class="form-control"
+                  />
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Thùng TG (2 số):</label>
+                  <div class="input-group">
                     <input
                       type="number"
-                      v-model="dongChayCoc"
+                      v-model="thungTG.so1"
                       class="form-control"
+                      placeholder="S1"
                     />
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label">Thùng trung gian:</label>
-                    <div class="input-group">
-                      <input
-                        type="number"
-                        v-model="thungTG.so1"
-                        class="form-control"
-                        placeholder="Số 1"
-                      />
-                      <input
-                        type="number"
-                        v-model="thungTG.so2"
-                        class="form-control"
-                        placeholder="Số 2"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label">Thùng rót:</label>
-                    <div class="input-group">
-                      <input
-                        type="number"
-                        v-model="thungRot.so1"
-                        class="form-control"
-                        placeholder="Số 1"
-                      />
-                      <input
-                        type="number"
-                        v-model="thungRot.so2"
-                        class="form-control"
-                        placeholder="Số 2"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label">Phôi đầu đuôi:</label>
                     <input
                       type="number"
-                      v-model="phoiDauDuoi"
+                      v-model="thungTG.so2"
                       class="form-control"
+                      placeholder="S2"
                     />
                   </div>
+                </div>
 
-                  <div class="col-md-6">
-                    <label class="form-label">Phôi thiếu nhiệt:</label>
+                <div class="col-md-4">
+                  <label class="form-label">Thùng rót (2 số):</label>
+                  <div class="input-group">
                     <input
                       type="number"
-                      v-model="phoiThieuNhiet"
+                      v-model="thungRot.so1"
                       class="form-control"
+                      placeholder="S1"
                     />
-                  </div>
-
-                  <div class="col-md-6">
-                    <label class="form-label">Phôi sự cố đúc:</label>
                     <input
                       type="number"
-                      v-model="phoiSuCoDuc"
+                      v-model="thungRot.so2"
                       class="form-control"
+                      placeholder="S2"
                     />
                   </div>
+                </div>
 
-                  <div class="col-md-6">
-                    <label class="form-label">Phôi sự cố cán:</label>
-                    <input
-                      type="number"
-                      v-model="phoiSuCoCan"
-                      class="form-control"
-                    />
-                  </div>
+                <!-- Hàng 2 -->
+                <div class="col-md-4">
+                  <label class="form-label">Phôi đầu đuôi:</label>
+                  <input
+                    type="number"
+                    v-model="phoiDauDuoi"
+                    class="form-control"
+                  />
+                </div>
 
-                  <div class="col-12">
-                    <label class="form-label">Đề xuất, Sửa chữa:</label>
-                    <textarea
-                      v-model="deXuat"
-                      rows="3"
-                      class="form-control"
-                      placeholder="Nhập đề xuất..."
-                    ></textarea>
-                  </div>
+                <div class="col-md-4">
+                  <label class="form-label">Phôi thiếu nhiệt:</label>
+                  <input
+                    type="number"
+                    v-model="phoiThieuNhiet"
+                    class="form-control"
+                  />
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Phôi sự cố đúc:</label>
+                  <input
+                    type="number"
+                    v-model="phoiSuCoDuc"
+                    class="form-control"
+                  />
+                </div>
+
+                <!-- Hàng 3 -->
+                <div class="col-md-4">
+                  <label class="form-label">Phôi sự cố cán:</label>
+                  <input
+                    type="number"
+                    v-model="phoiSuCoCan"
+                    class="form-control"
+                  />
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Nhân lực Nấu luyện:</label>
+                  <input
+                    type="number"
+                    v-model="nhanLucNauLuyen"
+                    class="form-control"
+                    min="0"
+                    max="10"
+                  />
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">Nhân lực Đúc dòng:</label>
+                  <input
+                    type="number"
+                    v-model="nhanLucDucDong"
+                    class="form-control"
+                    min="0"
+                    max="8"
+                  />
+                </div>
+
+                <!-- Hàng cuối -->
+                <div class="col-12">
+                  <label class="form-label">Đề xuất, Sửa chữa:</label>
+                  <textarea
+                    v-model="deXuat"
+                    rows="3"
+                    class="form-control"
+                    placeholder="Nhập đề xuất..."
+                  ></textarea>
                 </div>
               </div>
             </div>
