@@ -4,7 +4,8 @@ import { ref } from "vue";
 import dayjs from "dayjs";
 
 const selectedSheet = ref("T10");
-const selectedDate = ref(dayjs().format("YYYY-MM-DD"));
+const selectedDate = ref(dayjs().subtract(1, "day").format("YYYY-MM-DD"));
+
 const reportText = ref("");
 const deXuat = ref("");
 
